@@ -1,0 +1,7 @@
+# Clé de signature : ne jamais la publier
+keys/
+*.pem
+*.der
+__pycache__/
+dist/
+.DS_Store
