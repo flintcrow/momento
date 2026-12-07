@@ -10,8 +10,8 @@ import app_dex
 
 PKG = "com.bacquest.app"
 APP_LABEL = "Momento"
-VERSION_CODE = int(os.environ.get("VERSION_CODE", 6))
-VERSION_NAME = os.environ.get("VERSION_NAME", "1.5")
+VERSION_CODE = int(os.environ.get("VERSION_CODE", 7))
+VERSION_NAME = os.environ.get("VERSION_NAME", "1.6")
 CONTENT_VERSION = int(os.environ.get("CONTENT_VERSION", VERSION_CODE))
 SITE_URL = os.environ.get("SITE_URL", "https://flintcrow.github.io/momento/")
 CONTENT_API = 1  # à augmenter si le format des cours change (les anciennes apps ignorent alors les cours distants)
