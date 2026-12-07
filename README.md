@@ -5,7 +5,7 @@
 <p align="center"><b>Réviser toute la terminale générale en autonomie, comme sur Duolingo.</b><br>
 Pour les candidats libres, sans prof et sans CNED.</p>
 
-<p align="center"><a href="../../releases/latest"><b>Télécharger l'APK</b></a> · <a href="docs/GUIDE-IA.md">Activer la correction par IA</a> · <a href="#construire-lapk">Construire l'APK</a></p>
+<p align="center"><a href="https://flintcrow.github.io/bacquest/BacQuest.apk"><b>Télécharger l'APK</b></a> · <a href="docs/GUIDE-IA.md">Activer la correction par IA</a> · <a href="#construire-lapk">Construire l'APK</a></p>
 
 <p align="center">
 <img src="docs/screens/1-parcours.png" width="180" alt="Parcours de leçons">
@@ -29,7 +29,7 @@ Pour les candidats libres, sans prof et sans CNED.</p>
 
 ## Installer
 
-1. Télécharge `BacQuest.apk` depuis la page [Releases](../../releases/latest) ou la [page du projet](https://flintcrow.github.io/bacquest/).
+1. Télécharge `BacQuest.apk` depuis la [page du projet](https://flintcrow.github.io/bacquest/).
 2. Sur Android 8 ou plus récent, ouvre le fichier et autorise l'installation depuis cette source.
 3. Au premier lancement, choisis tes spécialités et options, puis autorise les notifications.
 
