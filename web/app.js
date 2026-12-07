@@ -933,7 +933,7 @@ function renderSettings() {
     ${tg("sound", S.sound, "Sons", "Effets sonores des réponses.")}
     ${tg("unlockAll", S.unlockAll, "Tout débloquer", "Accès libre à toutes les unités, dans l'ordre que tu veux.")}
     <div class="card"><b>Sauvegarde</b><div class="small mut">Ta progression est stockée uniquement sur ce téléphone. Exporte-la pour la garder ou la transférer.</div>
-      <button class="btn ghost" id="tourB" style="margin-top:10px">Revoir la présentation de l'app</button><button class="btn ghost" id="exp">Exporter ma progression</button><button class="btn ghost" id="imp">Importer une progression</button></div>
+      <button class="btn ghost" id="updB" style="margin-top:10px">Vérifier les mises à jour</button><button class="btn ghost" id="tourB">Revoir la présentation de l'app</button><button class="btn ghost" id="exp">Exporter ma progression</button><button class="btn ghost" id="imp">Importer une progression</button></div>
     <button class="btn bad" id="reset" style="margin-top:8px">Tout réinitialiser</button>
     <p class="small mut center" style="margin-top:16px">Momento ${(window.APP_V||{}).name||""}, fonctionne hors ligne (vidéos et miniatures : connexion requise)</p></div></div>`;
   $("#bk").onclick = back;
@@ -942,6 +942,7 @@ function renderSettings() {
   bindOpts($("#opts"));
   if (window.bindIASettings) bindIASettings();
   $("#tourB").onclick = () => go("tour");
+  $("#updB").onclick = () => window.checkUpdate ? checkUpdate() : toast("Version de développement : pas de mise à jour");
   $$("#theme button").forEach(b => b.onclick = () => { S.theme = b.dataset.v; save(); applyTheme(); $$("#theme button").forEach(x => x.classList.toggle("on", x === b)); });
   $$("#goal button").forEach(b => b.onclick = () => { S.goal = +b.dataset.v; save(); $$("#goal button").forEach(x => x.classList.toggle("on", x === b)); });
   $("#bd").onchange = e => { if (e.target.value) { S.bacDate = e.target.value; save(); } };
