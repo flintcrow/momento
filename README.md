@@ -1,11 +1,11 @@
-<p align="center"><img src="build/icon/icon.png" width="96" alt="Mascotte BacQuest"></p>
+<p align="center"><img src="build/icon/icon.png" width="96" alt="Mascotte de Momento"></p>
 
-<h1 align="center">BacQuest</h1>
+<h1 align="center">Momento</h1>
 
 <p align="center"><b>Réviser toute la terminale générale en autonomie, comme sur Duolingo.</b><br>
 Pour les candidats libres, sans prof et sans CNED.</p>
 
-<p align="center"><a href="https://flintcrow.github.io/bacquest/BacQuest.apk"><b>Télécharger l'APK</b></a> · <a href="docs/GUIDE-IA.md">Activer la correction par IA</a> · <a href="#construire-lapk">Construire l'APK</a></p>
+<p align="center"><a href="https://flintcrow.github.io/momento/Momento.apk"><b>Télécharger l'APK</b></a> · <a href="docs/GUIDE-IA.md">Activer la correction par IA</a> · <a href="#construire-lapk">Construire l'APK</a></p>
 
 <p align="center">
 <img src="docs/screens/1-parcours.png" width="180" alt="Parcours de leçons">
@@ -29,7 +29,7 @@ Pour les candidats libres, sans prof et sans CNED.</p>
 
 ## Installer
 
-1. Télécharge `BacQuest.apk` depuis la [page du projet](https://flintcrow.github.io/bacquest/).
+1. Télécharge `Momento.apk` depuis la [page du projet](https://flintcrow.github.io/momento/).
 2. Sur Android 8 ou plus récent, ouvre le fichier et autorise l'installation depuis cette source.
 3. Au premier lancement, choisis tes spécialités et options, puis autorise les notifications.
 
@@ -43,14 +43,21 @@ La note des copies utilise l'API gratuite de NVIDIA. Il te faut une clé personn
 - **La note de l'IA est indicative.** Compare-la toujours avec un corrigé. L'offre gratuite NVIDIA a des quotas.
 - **L'app ne remplace pas l'entraînement à l'écrit.** Compose de vraies copies avec le mode examen et fais-les corriger.
 
+## Mises à jour
+
+À chaque modification acceptée sur `main`, GitHub reconstruit et signe l'APK, puis publie le site (voir [docs/MAINTENANCE.md](docs/MAINTENANCE.md)) :
+
+- **Les cours** se mettent à jour tout seuls : l'app télécharge les nouveaux cours au démarrage (s'il y a du réseau) et les affiche au lancement suivant. Hors ligne, elle garde la dernière version.
+- **L'app** elle-même affiche « Nouvelle version » avec un bouton de téléchargement : il suffit d'installer par-dessus, la progression est gardée.
+
 ## Construire l'APK
 
 Aucun SDK Android n'est nécessaire : tout est fait en Python pur (manifeste binaire, ressources, bytecode DEX assemblé à la main, signature APK v2).
 
 ```bash
 pip install cryptography
-python3 build/make_apk.py web build/icon/icon.png dist/BacQuest.apk keys
-python3 build/verify_apk.py dist/BacQuest.apk   # vérification facultative
+python3 build/make_apk.py web build/icon/icon.png dist/Momento.apk keys
+python3 build/verify_apk.py dist/Momento.apk   # vérification facultative
 ```
 
 Au premier lancement, une clé de signature est créée dans `keys/`. **Garde-la précieusement et ne la publie jamais** (elle est dans `.gitignore`) : chaque mise à jour doit être signée avec la même clé, sinon Android refuse de l'installer par-dessus. Pense à augmenter `VERSION_CODE` dans `build/make_apk.py` à chaque version.
@@ -65,6 +72,8 @@ Au premier lancement, une clé de signature est créée dans `keys/`. **Garde-la
 | `docs/` | Page GitHub Pages, guide IA, captures |
 
 ## Contribuer
+
+Lis d'abord [CONTRIBUTING.md](CONTRIBUTING.md). En bref :
 
 Les cours se trouvent dans `web/content/*.js`. Chaque unité suit ce format :
 

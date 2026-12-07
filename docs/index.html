@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BacQuest : réviser la terminale en autonomie</title>
+<title>Momento : réviser la terminale en autonomie</title>
 <meta name="description" content="Application Android gratuite pour réviser toute la terminale générale en candidat libre, comme sur Duolingo.">
 <link rel="icon" href="assets/icon.png">
 <style>
@@ -63,16 +63,16 @@ footer{padding:40px 0 60px;font-size:15px;color:var(--mut)}
 </head>
 <body>
 <div class="wrap">
-<header><img src="assets/icon.png" alt=""><b>BacQuest</b>
-  <nav><a href="#fonctions">Fonctions</a><a href="#installer">Installer</a><a href="https://github.com/flintcrow/bacquest">Code source</a></nav></header>
+<header><img src="assets/icon.png" alt=""><b>Momento</b>
+  <nav><a href="#fonctions">Fonctions</a><a href="#installer">Installer</a><a href="https://github.com/flintcrow/momento">Code source</a></nav></header>
 
 <div class="hero">
   <div>
     <h1>Ton bac, au moins <span class="note">10/20<svg viewBox="0 0 150 100" aria-hidden="true"><path d="M24 58 C16 22 70 8 112 16 C146 26 148 78 104 90 C64 102 18 92 20 54 C22 42 34 34 46 30" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></span>, même sans prof.</h1>
-    <p class="lead">BacQuest fait réviser toute la terminale générale en candidat libre, quelques minutes par jour, comme sur Duolingo. Gratuit, sans compte, sans pub.</p>
-    <div class="cta"><a class="btn" href="BacQuest.apk" download>Télécharger l'APK</a><span class="small">Android 8 ou plus · 0,7 Mo</span></div>
+    <p class="lead">Momento fait réviser toute la terminale générale en candidat libre, quelques minutes par jour, comme sur Duolingo. Gratuit, sans compte, sans pub.</p>
+    <div class="cta"><a class="btn" href="Momento.apk" download>Télécharger l'APK</a><span class="small" id="ver">Android 8 ou plus · 0,7 Mo</span></div>
   </div>
-  <div class="phone"><img src="screens/1-parcours.png" alt="Parcours de leçons de philosophie dans BacQuest"></div>
+  <div class="phone"><img src="screens/1-parcours.png" alt="Parcours de leçons de philosophie dans Momento"></div>
 </div>
 
 <section id="fonctions">
@@ -96,15 +96,15 @@ footer{padding:40px 0 60px;font-size:15px;color:var(--mut)}
 <section id="installer">
   <h2>Installer</h2>
   <ol class="steps">
-    <li>Télécharge <a href="BacQuest.apk" download>BacQuest.apk</a> sur ton téléphone Android.</li>
+    <li>Télécharge <a href="Momento.apk" download>Momento.apk</a> sur ton téléphone Android.</li>
     <li>Ouvre le fichier et autorise l'installation depuis cette source quand Android le demande.</li>
     <li>Choisis tes spécialités et tes options, puis autorise les notifications pour le rappel quotidien.</li>
-    <li>Pour la note des copies en photo, ajoute ta clé NVIDIA gratuite : <a href="https://github.com/flintcrow/bacquest/blob/main/docs/GUIDE-IA.md">suivre le guide</a>.</li>
+    <li>Pour la note des copies en photo, ajoute ta clé NVIDIA gratuite : <a href="https://github.com/flintcrow/momento/blob/main/docs/GUIDE-IA.md">suivre le guide</a>.</li>
   </ol>
 </section>
 
 <section>
-  <h2>Ce que BacQuest ne fait pas</h2>
+  <h2>Ce que Momento ne fait pas</h2>
   <div class="honest">
     <p>L'app ne remplace pas l'entraînement à l'écrit : compose de vraies copies avec le mode examen.</p>
     <p>La note de l'IA est indicative et peut se tromper. Compare toujours avec un corrigé.</p>
@@ -112,7 +112,10 @@ footer{padding:40px 0 60px;font-size:15px;color:var(--mut)}
   </div>
 </section>
 
-<footer>Projet libre sous licence MIT · <a href="https://github.com/flintcrow/bacquest">Code source sur GitHub</a> · Les sujets officiels appartiennent au ministère de l'Éducation nationale.</footer>
+<footer>Projet libre sous licence MIT · <a href="https://github.com/flintcrow/momento">Code source sur GitHub</a> · Les sujets officiels appartiennent au ministère de l'Éducation nationale.</footer>
 </div>
+<script>
+fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(v=>{document.getElementById("ver").textContent="Version "+v.name+" · Android 8 ou plus · 0,7 Mo"}).catch(()=>{});
+</script>
 </body>
 </html>

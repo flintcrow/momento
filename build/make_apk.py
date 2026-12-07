@@ -4,14 +4,17 @@ manifeste binaire (AXML), classes.dex écrit à la main, resources.arsc (icône)
 zip aligné, signature APK v2 (RSA 2048 / SHA-256).
 Usage : make_apk.py <dossier_web> <icone.png> <sortie.apk> <cle_dir>
 """
-import struct, hashlib, zlib, os, sys, datetime
+import struct, hashlib, zlib, os, sys, datetime, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import app_dex
 
 PKG = "com.bacquest.app"
-APP_LABEL = "BacQuest"
-VERSION_CODE = 5
-VERSION_NAME = "1.4"
+APP_LABEL = "Momento"
+VERSION_CODE = int(os.environ.get("VERSION_CODE", 6))
+VERSION_NAME = os.environ.get("VERSION_NAME", "1.5")
+CONTENT_VERSION = int(os.environ.get("CONTENT_VERSION", VERSION_CODE))
+SITE_URL = os.environ.get("SITE_URL", "https://flintcrow.github.io/momento/")
+CONTENT_API = 1  # à augmenter si le format des cours change (les anciennes apps ignorent alors les cours distants)
 MIN_SDK, TARGET_SDK = 26, 34
 
 
@@ -478,7 +481,12 @@ def main():
         for f in sorted(files):
             p = os.path.join(root, f)
             rel = os.path.relpath(p, webdir).replace(os.sep, "/")
+            if rel == "version.js":
+                continue
             entries.append(("assets/" + rel, open(p, "rb").read(), False))
+    ver = "window.APP_V = %s;\n" % json.dumps({"code": VERSION_CODE, "name": VERSION_NAME, "cv": CONTENT_VERSION,
+                                                 "api": CONTENT_API, "base": SITE_URL}, ensure_ascii=False)
+    entries.append(("assets/version.js", ver.encode("utf-8"), False))
     blob, cd, eocd = build_zip(entries)
     key, cert = load_or_make_key(keydir)
     apk = sign_v2(blob, cd, eocd, key, cert)

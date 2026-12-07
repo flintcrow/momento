@@ -1,4 +1,4 @@
-/* BacQuest — bacs blancs officiels, mode examen (chrono + épinglage), photo de copie et correction par IA (NVIDIA) */
+/* Momento — bacs blancs officiels, mode examen (chrono + épinglage), photo de copie et correction par IA (NVIDIA) */
 "use strict";
 window.EXTRA_ROUTES = {};
 const A_BY_ID = Object.fromEntries((window.ANNALES || []).map(a => [a.id, a]));
@@ -88,7 +88,7 @@ EXTRA_ROUTES.examen = () => {
     $("#cont", box).onclick = closeModal;
     $("#fin", box).onclick = () => {
       const id = S.examMode.aid; S.examMode = null; save(); clearInterval(examTimer); closeModal();
-      document.title = "BacQuest"; addXP(20); save(); swap("corriger/" + id);
+      document.title = "Momento"; addXP(20); save(); swap("corriger/" + id);
     };
   });
 };
@@ -160,7 +160,7 @@ function openCamera(onShot) {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
       $("#camV", box).srcObject = stream;
     } catch (e) {
-      $("#camMsg", box).innerHTML = "Caméra indisponible. Autorise l'accès à la caméra pour BacQuest (Android te le demande), puis réessaie. Tu peux aussi utiliser « Choisir des images ».";
+      $("#camMsg", box).innerHTML = "Caméra indisponible. Autorise l'accès à la caméra pour Momento (Android te le demande), puis réessaie. Tu peux aussi utiliser « Choisir des images ».";
       $("#shot", box).disabled = true; return;
     }
     $("#shot", box).onclick = async () => {
@@ -271,7 +271,7 @@ function iaSettingsHTML() {
     <input class="field" id="iaModel" placeholder="Modèle" value="${esc((S.ia || {}).model || "meta/llama-3.2-90b-vision-instruct")}" style="margin-top:8px">
     <div class="row" style="margin-top:10px"><button class="btn ghost" id="iaTest" style="margin:0">Tester</button><button class="btn ghost" id="iaGuide" style="margin:0">Guide</button></div>
     <div class="small" id="iaRes" style="margin-top:8px"></div></div>
-    <div class="card"><b>Rappel quotidien</b><div class="small mut">Si tu n'as pas révisé depuis environ 22 h, BacQuest t'envoie une notification. Autorise les notifications quand Android le demande (tu peux les couper dans les réglages Android).</div></div>`;
+    <div class="card"><b>Rappel quotidien</b><div class="small mut">Si tu n'as pas révisé depuis environ 22 h, Momento t'envoie une notification. Autorise les notifications quand Android le demande (tu peux les couper dans les réglages Android).</div></div>`;
 }
 function bindIASettings() {
   const k = $("#iaKey"), m = $("#iaModel"); if (!k) return;
@@ -292,7 +292,7 @@ const GUIDE_IA = [
   "- Va sur **build.nvidia.com** et crée un compte gratuit (NVIDIA Developer Program), puis confirme ton adresse e-mail.",
   "- Clique sur ton profil, puis sur **API Keys**, puis sur **Generate API Key**.",
   "- Copie la clé (elle commence par `nvapi-`). Ne la partage avec personne.",
-  "# La mettre dans BacQuest",
+  "# La mettre dans Momento",
   "- Ouvre **Profil**, puis **Réglages**, rubrique « Correction des copies par IA ».",
   "- Colle la clé, laisse le modèle par défaut (`meta/llama-3.2-90b-vision-instruct`) et appuie sur **Tester**.",
   "- Si le test échoue, choisis un autre modèle « vision » proposé sur build.nvidia.com et colle son identifiant.",

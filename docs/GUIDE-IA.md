@@ -1,6 +1,6 @@
 # Activer la correction des copies par IA
 
-BacQuest peut noter une copie photographiée grâce à un modèle d'IA qui lit les images. Ce modèle est hébergé par NVIDIA, qui l'offre gratuitement aux développeurs avec un quota de crédits. Il te faut une **clé d'API** personnelle. Compte environ 5 minutes.
+Momento peut noter une copie photographiée grâce à un modèle d'IA qui lit les images. Ce modèle est hébergé par NVIDIA, qui l'offre gratuitement aux développeurs avec un quota de crédits. Il te faut une **clé d'API** personnelle. Compte environ 5 minutes.
 
 ## 1. Créer un compte NVIDIA
 
@@ -11,19 +11,19 @@ BacQuest peut noter une copie photographiée grâce à un modèle d'IA qui lit l
 ## 2. Générer ta clé
 
 1. Une fois connecté, clique sur ton profil en haut à droite, puis sur **API Keys**.
-2. Clique sur **Generate API Key**, donne-lui un nom (par exemple `BacQuest`) et valide.
+2. Clique sur **Generate API Key**, donne-lui un nom (par exemple `Momento`) et valide.
 3. Copie la clé affichée. Elle commence par `nvapi-`.
 
 > Ta clé est personnelle : ne la publie pas et ne la donne à personne. Si elle fuite, supprime-la dans **API Keys** et génères-en une autre.
 
-## 3. La coller dans BacQuest
+## 3. La coller dans Momento
 
 1. Dans l'app, ouvre **Profil**, puis **Réglages**.
 2. Dans « Correction des copies par IA », colle ta clé.
 3. Laisse le modèle par défaut : `meta/llama-3.2-90b-vision-instruct`.
 4. Appuie sur **Tester**. Le message « Connexion réussie » doit s'afficher.
 
-La clé est enregistrée uniquement sur ton téléphone. BacQuest ne l'envoie qu'à `integrate.api.nvidia.com`, au moment d'une correction.
+La clé est enregistrée uniquement sur ton téléphone. Momento ne l'envoie qu'à `integrate.api.nvidia.com`, au moment d'une correction.
 
 ## 4. Faire corriger une copie
 

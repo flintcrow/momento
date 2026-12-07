@@ -1,4 +1,4 @@
-/* BacQuest — moteur de l'application (hors ligne, données dans localStorage) */
+/* Momento — moteur de l'application (hors ligne, données dans localStorage) */
 "use strict";
 
 /* ------------------------------------------------------------------ utilitaires */
@@ -294,7 +294,7 @@ function render() {
   if (!S.onboarded) return renderOnboarding();
   const [route, a, b] = (location.hash.slice(1) || "home").split("/");
   closeModal();
-  document.title = S.examMode ? "BQ:LOCK" : "BacQuest";
+  document.title = S.examMode ? "BQ:LOCK" : "Momento";
   if (S.examMode && route !== "examen") return swap("examen");
   if (!S.toured && route !== "tour") return swap("tour");
   if (window.EXTRA_ROUTES && EXTRA_ROUTES[route]) return EXTRA_ROUTES[route](a, b);
@@ -897,7 +897,7 @@ function renderSettings() {
     <div class="card"><b>Sauvegarde</b><div class="small mut">Ta progression est stockée uniquement sur ce téléphone. Exporte-la pour la garder ou la transférer.</div>
       <button class="btn ghost" id="tourB" style="margin-top:10px">Revoir la présentation de l'app</button><button class="btn ghost" id="exp">Exporter ma progression</button><button class="btn ghost" id="imp">Importer une progression</button></div>
     <button class="btn bad" id="reset" style="margin-top:8px">Tout réinitialiser</button>
-    <p class="small mut center" style="margin-top:16px">BacQuest 1.2, fonctionne hors ligne (vidéos et miniatures : connexion requise)</p></div></div>`;
+    <p class="small mut center" style="margin-top:16px">Momento ${(window.APP_V||{}).name||""}, fonctionne hors ligne (vidéos et miniatures : connexion requise)</p></div></div>`;
   $("#bk").onclick = back;
   $("#nm").onchange = e => { S.name = e.target.value.trim(); save(); };
   bindSpecs($("#specs"), () => save());
@@ -980,7 +980,7 @@ function renderOnboarding() {
   const steps = 5;
   const dots = `<div class="dots">${Array.from({ length: steps }, (_, i) => `<i class="${i === OB ? "on" : ""}"></i>`).join("")}</div>`;
   let mid = "", btn = "Continuer", ok = true;
-  if (OB === 0) mid = `<div class="center welcome">${mascot("cheer", 140)}<h1 class="logo">BacQuest</h1><p class="lead">Ton bac de terminale, une leçon à la fois.</p><p class="mut">Pour les candidats libres qui révisent seuls, sans prof et sans CNED. Un quart d'heure par jour suffit.</p></div>`, btn = "C'est parti";
+  if (OB === 0) mid = `<div class="center welcome">${mascot("cheer", 140)}<h1 class="logo">Momento</h1><p class="lead">Ton bac de terminale, une leçon à la fois.</p><p class="mut">Pour les candidats libres qui révisent seuls, sans prof et sans CNED. Un quart d'heure par jour suffit.</p></div>`, btn = "C'est parti";
   if (OB === 1) mid = `<div class="row" style="align-items:flex-end">${mascot("happy", 90)}<div class="speech">Salut ! Moi c'est Félix. Je vais t'accompagner jusqu'au bac. Comment tu t'appelles ?</div></div><input class="field" id="nm" placeholder="Ton prénom" maxlength="30" value="${esc(S.name)}" style="margin-top:20px">`;
   if (OB === 2) { mid = `<h2>Quelles sont tes 2 spécialités ?</h2><div id="specs">${specList(S.specs)}</div><h3 style="margin-top:18px">Langue B et options</h3><div class="optnote">Facultatif, modifiable plus tard.</div><div id="opts">${optList()}</div>`; ok = S.specs.length === 2; }
   if (OB === 3) mid = `<div class="row" style="align-items:flex-end">${mascot("happy", 80)}<div class="speech">Quel objectif quotidien te fixes-tu ?</div></div><div style="margin-top:16px">${[[10, "Tranquille", "5 min par jour"], [20, "Régulier", "10 min par jour"], [30, "Sérieux", "15 min par jour"], [50, "Intense", "25 min par jour"]].map(([v, t, d]) => `<button class="list-item ${S.goal === v ? "on" : ""}" data-g="${v}"><span class="grow"><b>${t}</b><br><span class="mut small">${d}</span></span><span class="xpgoal">${v} XP</span></button>`).join("")}</div>`;

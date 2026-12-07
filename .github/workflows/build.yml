@@ -1,0 +1,82 @@
+# Construit l'APK signé de Momento et publie le site (page, APK, cours) à chaque modification acceptée sur main.
+name: Construire et publier Momento
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Installer les dépendances
+        run: pip install cryptography
+
+      - name: Récupérer la clé de signature
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_CERT: ${{ secrets.SIGNING_CERT }}
+        run: |
+          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_CERT" ]; then
+            echo "::error::Secrets SIGNING_KEY et SIGNING_CERT absents : ajoute-les dans Settings > Secrets and variables > Actions (voir docs/MAINTENANCE.md). Sans eux, l'APK ne pourrait pas s'installer par-dessus l'ancienne version."
+            exit 1
+          fi
+          mkdir -p keys
+          echo "$SIGNING_KEY" | base64 -d > keys/key.pem
+          echo "$SIGNING_CERT" | base64 -d > keys/cert.der
+
+      - name: Construire l'APK et les cours
+        run: |
+          CODE=$((100 + GITHUB_RUN_NUMBER))
+          BASE=$(cat VERSION)
+          export VERSION_CODE=$CODE VERSION_NAME="$BASE.$GITHUB_RUN_NUMBER" CONTENT_VERSION=$CODE
+          export SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+          python3 build/make_apk.py web build/icon/icon.png docs/Momento.apk keys
+          python3 build/verify_apk.py docs/Momento.apk | tail -1 | grep -q "RÉSULTAT: OK"
+          node build/export_content.js web docs/data/content.json
+          API=$(python3 -c "import re;print(re.search(r'CONTENT_API = (\d+)', open('build/make_apk.py').read()).group(1))")
+          NOTES=$(git log -1 --pretty=%s)
+          python3 - "$CODE" "$VERSION_NAME" "$API" "$SITE_URL" "$NOTES" <<'PY'
+          import json, sys
+          code, name, api, site, notes = sys.argv[1:]
+          json.dump({"code": int(code), "name": name, "cv": int(code), "api": int(api),
+                     "apk": site + "Momento.apk", "notes": notes}, open("docs/version.json", "w"), ensure_ascii=False)
+          PY
+          cat docs/version.json
+          rm -rf keys
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

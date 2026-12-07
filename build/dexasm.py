@@ -1,4 +1,4 @@
-"""Mini-assembleur DEX (format 035) pour BacQuest : plusieurs classes, champs, méthodes,
+"""Mini-assembleur DEX (format 035) pour Momento : plusieurs classes, champs, méthodes,
 branches avec étiquettes, blocs try/catch-all. Les chaînes sont encodées en MUTF-8."""
 import struct, hashlib, zlib
 

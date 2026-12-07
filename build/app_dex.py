@@ -1,4 +1,4 @@
-"""Code natif de BacQuest, écrit en pseudo-assembleur Dalvik (équivalent Java en commentaire).
+"""Code natif de Momento, écrit en pseudo-assembleur Dalvik (équivalent Java en commentaire).
 
 MainActivity  : WebView plein écran ; caméra et sélection d'images (via Chrome) ; épinglage de l'écran
                 pendant le mode examen (le JavaScript met le titre de la page à "BQ:LOCK") ; rappel quotidien.
@@ -152,7 +152,7 @@ ra_recv = Method(RA, "onReceive", "V", (CTX, INT), 0x1, 8, [
     inv("virtual", NM, "createNotificationChannel", "V", (NC,), [0, 1]),
     ("new-instance", 1, NB), inv("direct", NB, "<init>", "V", (CTX, STR), [1, 6, 2]),
     ("const", 3, NOTIF_ICON), inv("virtual", NB, "setSmallIcon", NB, ("I",), [1, 3]),
-    ("const-string", 3, "BacQuest"), inv("virtual", NB, "setContentTitle", NB, (CS,), [1, 3]),
+    ("const-string", 3, "Momento"), inv("virtual", NB, "setContentTitle", NB, (CS,), [1, 3]),
     ("const-string", 3, "Ta série t'attend ! 5 minutes de révision aujourd'hui ?"),
     inv("virtual", NB, "setContentText", NB, (CS,), [1, 3]),
     ("new-instance", 3, INT), ("const-class", 4, MA), inv("direct", INT, "<init>", "V", (CTX, CLS), [3, 6, 4]),
