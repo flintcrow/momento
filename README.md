@@ -29,7 +29,7 @@ Pour les candidats libres, sans prof et sans CNED.</p>
 
 ## Installer
 
-1. Télécharge `BacQuest.apk` depuis la page [Releases](../../releases/latest) ou la [page du projet](https://OWNER.github.io/bacquest/).
+1. Télécharge `BacQuest.apk` depuis la page [Releases](../../releases/latest) ou la [page du projet](https://flintcrow.github.io/bacquest/).
 2. Sur Android 8 ou plus récent, ouvre le fichier et autorise l'installation depuis cette source.
 3. Au premier lancement, choisis tes spécialités et options, puis autorise les notifications.
 
