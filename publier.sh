@@ -16,8 +16,8 @@ gh repo create "$OWNER/$REPO" --public --source=. --push \
   --description "Réviser toute la terminale générale en autonomie, comme sur Duolingo (app Android pour candidats libres)"
 # GitHub Pages depuis le dossier docs/ de la branche main
 gh api -X POST "repos/$OWNER/$REPO/pages" -f "source[branch]=main" -f "source[path]=/docs" >/dev/null || echo "Pages : active-le dans Settings > Pages (branche main, dossier /docs)."
-gh release create v1.3 docs/BacQuest.apk --title "BacQuest 1.3" \
-  --notes "Bacs blancs officiels, mode examen, correction de copie en photo par IA, rappel quotidien. Installation : télécharge BacQuest.apk sur ton téléphone Android 8+."
+gh release create v1.4 docs/BacQuest.apk --title "BacQuest 1.4" \
+  --notes "Bacs blancs officiels, mode examen, correction de copie en photo par IA, rappel quotidien, présentation de l'app. Installation : télécharge BacQuest.apk sur ton téléphone Android 8+."
 echo "C'est en ligne :"
 echo "  Dépôt : https://github.com/$OWNER/$REPO"
 echo "  Page  : https://$OWNER.github.io/$REPO/  (disponible après 1 à 2 minutes)"

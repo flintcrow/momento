@@ -10,8 +10,8 @@ import app_dex
 
 PKG = "com.bacquest.app"
 APP_LABEL = "BacQuest"
-VERSION_CODE = 4
-VERSION_NAME = "1.3"
+VERSION_CODE = 5
+VERSION_NAME = "1.4"
 MIN_SDK, TARGET_SDK = 26, 34
 
 

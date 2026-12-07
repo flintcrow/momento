@@ -59,28 +59,28 @@ EXTRA_ROUTES.annale = (id) => {
   });
 };
 
-/* ------------------------------------------------------------ écran du mode examen */
+/* ------------------------------------------------------------ écran du mode examen : fond noir, chrono dans un anneau bleu */
 let examTimer = null;
+const RING_R = 120, RING_C = 2 * Math.PI * RING_R;
 EXTRA_ROUTES.examen = () => {
   const X = S.examMode; if (!X) return swap("review");
-  const a = A_BY_ID[X.aid];
   document.title = "BQ:LOCK";
-  app.innerHTML = `<div class="lesson exam-mode"><div class="em-top"><span class="em-lock">${IC.lock} Mode examen</span><span class="small">${esc(X.titre)}</span></div>
-    <div class="em-body"><div class="em-clock" id="emClock">--:--</div><div class="em-sub" id="emSub"></div>
-    <div class="pbar"><i id="emBar" style="width:0%"></i></div>
-    ${a && a.sujets ? `<div class="sujets">${a.sujets.map((x, i) => `<div class="sujet"><span>Sujet ${i + 1}</span>${esc(x)}</div>`).join("")}</div>` : `<p class="mut">Compose sur ta feuille à partir du sujet préparé.</p>`}
-    <p class="small mut">Pas d'aide, pas de téléphone : comme le jour J. Garde un œil sur le temps.</p></div>
-    <div class="lfoot"><button class="btn" id="emEnd" disabled>Terminer l'épreuve</button></div></div>`;
+  app.innerHTML = `<div class="exam-mode" role="timer" aria-live="off">
+    <div class="em-label">${IC.lock} Mode examen</div>
+    <div class="em-ring">
+      <svg viewBox="0 0 280 280" aria-hidden="true"><circle class="em-track" cx="140" cy="140" r="${RING_R}"/><circle class="em-arc" id="emArc" cx="140" cy="140" r="${RING_R}" stroke-dasharray="${RING_C}" stroke-dashoffset="0"/></svg>
+      <div class="em-time"><div class="em-clock" id="emClock">--:--</div><div class="em-sub" id="emSub"></div></div>
+    </div>
+    <button class="em-end" id="emEnd" disabled>Terminer</button></div>`;
   const tick = () => {
     const el = (Date.now() - X.start) / 1000, tot = X.dur * 60, left = tot - el, minOk = Math.min(MIN_LOCK, X.dur) * 60;
     const c = $("#emClock"); if (!c) return clearInterval(examTimer);
-    c.textContent = left > 0 ? fmtClock(left) : "Temps écoulé";
-    c.classList.toggle("warn", left > 0 && left < 15 * 60);
-    $("#emSub").textContent = left > 0 ? `restant sur ${fmtDur(X.dur)} · écoulé ${fmtClock(el)}` : "Pose ton stylo et termine l'épreuve.";
-    $("#emBar").style.width = Math.min(100, 100 * el / tot) + "%";
+    c.textContent = left > 0 ? fmtClock(left) : "0:00";
+    $("#emSub").textContent = left > 0 ? "sur " + fmtDur(X.dur) : "Temps écoulé";
+    $("#emArc").style.strokeDashoffset = (RING_C * Math.min(1, Math.max(0, el / tot))).toFixed(1);
     const b = $("#emEnd");
     if (el >= minOk || left <= 0) { b.disabled = false; b.textContent = "Terminer l'épreuve"; }
-    else b.textContent = `Terminer (possible dans ${fmtClock(minOk - el)})`;
+    else b.textContent = `Sortie possible dans ${fmtClock(minOk - el)}`;
   };
   clearInterval(examTimer); tick(); examTimer = setInterval(tick, 1000);
   $("#emEnd").onclick = () => modal(`<h2>Terminer l'épreuve ?</h2><p class="mut">L'app sera désépinglée. Tu pourras ensuite photographier ta copie pour la faire corriger.</p>
@@ -305,6 +305,38 @@ EXTRA_ROUTES["guide-ia"] = () => {
   app.innerHTML = `<div class="fiche-wrap"><div class="lhead"><button class="x" id="bk" aria-label="Retour">${IC.back}</button><b class="grow">Activer la correction par IA</b></div><div class="lbody fiche paper">${ficheHTML(GUIDE_IA)}
     <a class="btn ghost" href="https://build.nvidia.com/" target="_blank" rel="noopener">Ouvrir build.nvidia.com</a></div></div>`;
   $("#bk").onclick = back;
+};
+
+/* ------------------------------------------------------------ présentation de l'app (premier démarrage) */
+const TOUR = [
+  ["Ton parcours", "Chaque matière est un chemin d'unités. Termine une leçon pour débloquer la suivante. Change de matière avec le menu en haut à gauche."],
+  ["Des leçons de 5 minutes", "QCM, vrai/faux, textes à trous, paires à relier. Une erreur coûte un cœur, et la question revient plus tard pour que tu la retiennes."],
+  ["Cours et fiches", "Touche le livre d'une unité : cours complet, fiche de révision, vidéo et évaluation notée. En rouge les notions, en vert les exemples."],
+  ["Réviser et bacs blancs", "Tes erreurs à retravailler, les vrais sujets du bac et des sujets d'entraînement au même format."],
+  ["Mode examen", "Chrono à la durée de l'épreuve, téléphone épinglé sur l'app. Tu ne peux en sortir qu'après 1 h 30, comme le jour J."],
+  ["Ta copie corrigée en photo", "Photographie ta copie : l'IA te donne une note sur 20 et des conseils. Sans connexion, une grille d'auto-correction te guide."],
+  ["Ton planning jusqu'au bac", "Toutes les unités sont réparties semaine par semaine jusqu'à la date de ta première épreuve."],
+  ["Ta moyenne estimée", "Suis ta série, tes badges et ta moyenne estimée par matière. Réglages : mode sombre, correction IA, rappels."]
+];
+EXTRA_ROUTES.tour = () => {
+  const first = !S.toured, n = TOUR.length;
+  app.innerHTML = `<div class="tour">
+    <div class="tour-top"><span class="small mut" id="tourN">1 / ${n}</span><button class="link" id="tourSkip">${first ? "Passer" : "Fermer"}</button></div>
+    <div class="tour-track" id="tourT" tabindex="0" aria-label="Présentation de l'application, fais défiler vers la gauche">
+      ${TOUR.map(([t, d], i) => `<section class="tour-slide" aria-label="${i + 1} sur ${n}">
+        <div class="tour-phone"><img src="tour/${i + 1}.jpg" alt="Capture d'écran : ${esc(t)}" ${i > 1 ? 'loading="lazy"' : ""}></div>
+        <h2>${esc(t)}</h2><p>${esc(d)}</p></section>`).join("")}
+    </div>
+    <div class="dots" id="tourD">${TOUR.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>
+    <div class="tour-foot"><button class="btn" id="tourNext">Suivant</button></div></div>`;
+  const T = $("#tourT"), dots = $$("#tourD i"), next = $("#tourNext");
+  const idx = () => Math.round(T.scrollLeft / T.clientWidth);
+  const upd = () => { const i = idx(); dots.forEach((d, k) => d.classList.toggle("on", k === i)); $("#tourN").textContent = `${i + 1} / ${n}`; next.textContent = i === n - 1 ? (first ? "Commencer" : "Terminer") : "Suivant"; };
+  T.addEventListener("scroll", () => requestAnimationFrame(upd), { passive: true });
+  const finish = () => { const was = first; S.toured = true; save(); if (was) swap("home"); else back(); };
+  next.onclick = () => { const i = idx(); if (i >= n - 1) return finish(); T.scrollTo({ left: (i + 1) * T.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+  $("#tourSkip").onclick = finish;
+  T.addEventListener("keydown", e => { if (e.key === "ArrowRight") next.click(); if (e.key === "ArrowLeft") T.scrollBy({ left: -T.clientWidth }); });
 };
 
 /* l'écran de démarrage a été rendu avant le chargement de ce fichier : on le refait */

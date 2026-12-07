@@ -21,7 +21,8 @@ Pour les candidats libres, sans prof et sans CNED.</p>
 - **Cours et fiches de révision** pour chaque unité, avec un code couleur : notions importantes en rouge, exemples en vert, à retenir surligné. Une vidéo YouTube choisie pour chaque cours.
 - **Évaluations notées** sur 20 par unité, et bacs blancs express en QCM.
 - **Bacs blancs officiels** : vrais sujets du bac (philosophie 2025 et 2026, maths 2026) et sujets d'entraînement au format de l'épreuve.
-- **Mode examen** : chrono à la durée de l'épreuve et app épinglée sur l'écran. Impossible de quitter avant 1 h 30.
+- **Mode examen** : écran noir, chrono dans un anneau bleu qui se vide au fil de l'épreuve, app épinglée sur l'écran. Impossible de quitter avant 1 h 30.
+- **Présentation au premier démarrage** : 8 écrans à faire défiler qui montrent chaque partie de l'app (à revoir depuis les Réglages).
 - **Correction de copie en photo** : photographie ta copie, une IA de vision (NVIDIA, gratuite) te donne une note, tes points forts et quoi améliorer. Sans clé, une grille d'auto-correction guidée.
 - **Rappel quotidien** par notification si tu n'as pas révisé depuis environ 22 h.
 - **Mode sombre**, 100 % hors ligne (sauf vidéos et correction IA), aucune publicité, aucun compte.

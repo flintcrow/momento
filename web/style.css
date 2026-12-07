@@ -393,15 +393,19 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;backgroun
 .sujets{display:flex;flex-direction:column;gap:10px;margin:14px 0}
 .sujet{background:var(--card);border:2px solid var(--rule);border-left:5px solid var(--red);border-radius:12px;padding:12px 14px;font-weight:600;font-size:17px;line-height:1.4}
 .sujet span{display:block;font-size:13px;font-weight:600;color:var(--red);margin-bottom:2px}
-.exam-mode{background:var(--bg)}
-.em-top{display:flex;flex-direction:column;gap:2px;padding:14px 18px;background:var(--red);color:#fff}
-.em-lock{display:flex;align-items:center;gap:6px;font-weight:700}
-.em-lock .ic{width:18px;height:18px}
-.em-body{flex:1;overflow:auto;padding:26px 18px;text-align:center}
-.em-clock{font-family:var(--slab);font-weight:800;font-size:64px;letter-spacing:-1px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
-.em-clock.warn{color:var(--red)}
-.em-sub{color:var(--mut);margin:6px 0 16px}
-.em-body .sujets{text-align:left}
+.exam-mode{position:absolute;inset:0;z-index:20;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;padding:24px 24px 110px}
+.em-label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:#C9D2FF;letter-spacing:.2px}
+.em-label .ic{width:18px;height:18px}
+.em-ring{position:relative;width:min(80vw,310px);aspect-ratio:1}
+.em-ring svg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+.em-track{fill:none;stroke:#141B3D;stroke-width:14}
+.em-arc{fill:none;stroke:#3D63FF;stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 0 8px rgba(61,99,255,.6))}
+.em-time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.em-clock{font-weight:800;font-size:clamp(40px,13vw,60px);letter-spacing:-1px;font-variant-numeric:tabular-nums;color:#fff;line-height:1}
+.em-sub{color:#8C96C4;font-size:16px;margin-top:10px}
+.em-end{text-align:center;position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));left:24px;right:24px;max-width:420px;margin:0 auto;padding:15px;border-radius:16px;border:2px solid #1A1F3A;background:transparent;color:#4C557F;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.em-end:not(:disabled){background:#3D63FF;border-color:#3D63FF;color:#fff}
+@media (prefers-reduced-motion:reduce){.em-arc{transition:none}}
 .ph-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .ph{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:2px solid var(--rule);background:var(--bg2)}
 .ph img{width:100%;height:100%;object-fit:cover}
@@ -420,3 +424,18 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;backgroun
 select.field{appearance:auto}
 .btn .ic{width:20px;height:20px;vertical-align:-4px;margin-right:4px}
 .copyres{text-align:center}.copyres .grade{margin:0 auto}.copyres .appr{margin:10px auto 0}
+
+/* ---------- présentation (premier démarrage) ---------- */
+.tour{position:absolute;inset:0;z-index:15;background:var(--paper);display:flex;flex-direction:column;padding:14px 0 calc(18px + env(safe-area-inset-bottom))}
+.tour-top{display:flex;justify-content:space-between;align-items:center;padding:0 20px 6px}
+.tour-track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none}
+.tour-track::-webkit-scrollbar{display:none}
+.tour-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 28px;text-align:center;min-height:0}
+.tour-phone{height:min(56vh,470px);aspect-ratio:1/2;border-radius:26px;border:7px solid #1E2233;overflow:hidden;background:#fff;box-shadow:0 14px 30px rgba(30,34,51,.16);flex:none}
+.tour-phone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.tour-slide h2{margin:20px 0 6px;font-size:24px;color:var(--ink)}
+.tour-slide p{margin:0;color:var(--mut);max-width:34ch;font-size:16px}
+.tour .dots{justify-content:center;margin:14px 0 12px}
+.tour-foot{padding:0 20px}
+.tour-foot .btn{margin:0}
+html[data-theme="dark"] .tour-phone{border-color:#2A3050}
