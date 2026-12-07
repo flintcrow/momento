@@ -13,6 +13,8 @@ function extraReview(main) {
   const copies = (S.copies || []).slice(-3).reverse();
   const html = `
   <button class="card tap row hero-exam" id="photoCard"><span class="sq red">${IC.camera}</span><div class="grow"><b>Corriger ma copie en photo</b><div class="small mut">Prends ta copie en photo : l'IA te donne une note sur 20 et des conseils.</div></div>${IC.right}</button>
+  ${userCourses().some(id => C[id].units.some(u => u.x && u.x.length)) ? `<button class="card tap row hero-exam ink" id="exoCard"><span class="sq blue">${IC.pen}</span><div class="grow"><b>Exercices corrigés pas à pas</b><div class="small mut">Des problèmes de maths et de physique découpés en étapes, avec la correction de chaque calcul.</div></div>${IC.right}</button>` : ""}
+  <button class="card tap row hero-exam ink" id="oralCard"><span class="sq blue">${IC.mic}</span><div class="grow"><b>S'entraîner à l'oral</b><div class="small mut">Grand oral et langues : chrono, enregistrement, questions du jury et grille d'évaluation.</div></div>${IC.right}</button>
   <h2 class="sect">Bacs blancs officiels</h2>
   <p class="mut small">De vrais sujets du bac et des sujets d'entraînement au même format. Lance le mode examen : chrono à la durée de l'épreuve et téléphone épinglé sur l'app.</p>
   ${mine.length ? mine.map(a => `<button class="list-item" data-an="${a.id}">${mono(a.c, 40)}<span class="grow"><b>${esc(C[a.c].short || C[a.c].name)} : ${esc(a.titre)}</b><br><span class="small mut">${a.type === "officiel" ? "Sujet officiel" : "Entraînement"} · ${fmtDur(examDur(a.c))}</span></span>${IC.right}</button>`).join("") : `<p class="small mut">Pas encore de sujet pour tes matières : utilise les annales en ligne ci-dessous.</p>`}
@@ -21,6 +23,8 @@ function extraReview(main) {
   const t = $(".ptitle", main);
   t.insertAdjacentHTML("afterend", html);
   $("#photoCard", main).onclick = () => go("corriger");
+  const xc = $("#exoCard", main); if (xc) xc.onclick = () => go("exos");
+  $("#oralCard", main).onclick = () => go("oral");
   $$("[data-an]", main).forEach(b => b.onclick = () => go("annale/" + b.dataset.an));
 }
 
@@ -35,7 +39,7 @@ EXTRA_ROUTES.annale = (id) => {
     ${a.sujets ? `<div class="sujets">${a.sujets.map((x, i) => `<div class="sujet"><span>Sujet ${i + 1}</span>${esc(x)}</div>`).join("")}</div>` : ""}
     <p>${esc(a.consigne)}</p>
     ${a.pdf ? `<a class="btn ghost" href="${esc(a.pdf)}" target="_blank" rel="noopener">${IC.sheet} Ouvrir le sujet officiel</a>` : ""}
-    ${a.corrige ? `<a class="btn ghost" href="${esc(a.corrige)}" target="_blank" rel="noopener" style="margin-top:12px">Voir un corrigé</a>` : ""}
+    ${a.corrige ? `<a class="btn ghost" href="${esc(a.corrige)}" target="_blank" rel="noopener" style="margin-top:12px">Voir un corrigé (non officiel)</a>` : ""}
     ${!a.pdf && !a.sujets ? `<div class="srcs" style="margin-top:12px">${(window.ANNALES_HUB || []).map(([t, s2, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}<span>${esc(s2)}</span></a>`).join("")}</div>` : ""}
     <div class="card" style="margin-top:16px"><b>Mode examen</b>
       <p class="small mut">Chrono de ${fmtDur(dur)} (durée de l'épreuve). Android te demandera d'épingler l'app : plus d'accès aux autres apps ni aux notifications. Impossible de quitter avant ${MIN_LOCK} min.</p>
@@ -182,11 +186,11 @@ Si la copie est illisible ou absente, mets "note": null.
 Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, de la forme :
 {"note": <nombre sur 20, au demi-point>, "appreciation": "<2 ou 3 phrases>", "points_forts": ["..."], "a_ameliorer": ["..."], "conseil": "<le conseil le plus utile pour gagner des points>"}`;
 }
-async function callIA(prompt, image) {
+async function callIA(prompt, image, model) {
   const r = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
     method: "POST",
     headers: { "Authorization": "Bearer " + S.ia.key.trim(), "Content-Type": "application/json", "Accept": "application/json" },
-    body: JSON.stringify({ model: (S.ia.model || "").trim() || "meta/llama-3.2-90b-vision-instruct", max_tokens: 1200, temperature: 0.2, stream: false,
+    body: JSON.stringify({ model: model || (S.ia.model || "").trim() || "meta/llama-3.2-90b-vision-instruct", max_tokens: 1200, temperature: 0.2, stream: false,
       messages: [{ role: "user", content: image ? [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: image } }] : prompt }] })
   });
   const txt = await r.text();

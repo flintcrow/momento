@@ -116,8 +116,10 @@ ch_file = Method(CH, "onShowFileChooser", "Z", (WV, VC, FCP), 0x1, 6, [
 
 # public void onPermissionRequest(PermissionRequest r)  regs: v0..v2 ; v3 this, v4 r
 ch_perm = Method(CH, "onPermissionRequest", "V", (PR,), 0x1, 5, [
-    ("const/4", 0, 1), ("new-array", 0, 0, SARR), ("const/4", 1, 0),
+    ("const/4", 0, 2), ("new-array", 0, 0, SARR), ("const/4", 1, 0),
     ("const-string", 2, "android.permission.CAMERA"), ("aput-object", 2, 0, 1),
+    ("const/4", 1, 1),
+    ("const-string", 2, "android.permission.RECORD_AUDIO"), ("aput-object", 2, 0, 1),
     ("iget-object", 1, 3, F_A), ("const/4", 2, 5),
     inv("virtual", ACT, "requestPermissions", "V", (SARR, "I"), [1, 0, 2]),
     inv("virtual", PR, "getResources", SARR, (), [4]), ("move-result-object", 0),

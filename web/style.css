@@ -439,3 +439,50 @@ select.field{appearance:auto}
 .tour-foot{padding:0 20px}
 .tour-foot .btn{margin:0}
 html[data-theme="dark"] .tour-phone{border-color:#2A3050}
+
+/* ---------- questions à réponse tapée ---------- */
+.nin{display:flex;align-items:center;gap:10px;margin-top:18px}
+.nin .field{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.nin .field.good{border-color:var(--green);background:var(--green-l)}
+.nin .field.bad{border-color:var(--red);background:var(--red-l)}
+.nin .unit{font-weight:700;color:var(--mut);font-size:18px;white-space:nowrap}
+.mkeys{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}
+.mk{padding:12px 0;border:2px solid var(--rule);border-bottom-width:4px;border-radius:12px;background:var(--card);font-weight:700;font-size:18px;color:var(--txt);text-align:center}
+.mk:active{transform:translateY(2px);border-bottom-width:2px}
+.nhint{margin-top:12px}
+
+/* ---------- exercices pas à pas ---------- */
+.exo-card{width:100%;text-align:left}
+.xt{margin:6px 0 8px;color:var(--ink);font-size:22px}
+.xenonce{background:var(--card);border:2px solid var(--rule);border-left:5px solid var(--ink);border-radius:12px;padding:12px 14px;font-size:17px;line-height:1.5;margin-bottom:14px}
+.xstep{border-top:1px dashed var(--line2);padding:10px 0}
+.xq{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.xq .xqt,.xq > div{flex:1}
+.xn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.xstep.ko .xn{background:var(--red)} .xstep.ok .xn{background:var(--green)}
+.xa{margin:6px 0 0 36px;font-weight:700;display:flex;align-items:center;gap:6px}
+.xa .ic{width:18px;height:18px}
+.xstep.ok .xa{color:var(--green)} .xstep.ko .xa{color:var(--red)}
+.xc{margin:4px 0 0 36px;color:var(--mut);font-size:15px}
+.xcur{border-top:1px dashed var(--line2);padding-top:12px}
+.xcur .prompt{margin:0;font-size:18px}
+.xhintbox{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--keybg);color:var(--onhl,var(--txt));font-size:15px}
+.xend{margin-top:14px}
+html[data-theme="dark"] .xn{color:#0F1220}
+.hero-exam.ink{border-color:var(--ink)}
+
+/* ---------- oral ---------- */
+.oral-sub{font-weight:700;font-size:17px;text-align:center;margin:4px 0 10px}
+.o-ring{position:relative;width:min(66vw,250px);aspect-ratio:1;margin:8px auto}
+.o-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.o-track{fill:none;stroke:var(--rule);stroke-width:14}
+.o-arc{fill:none;stroke:var(--red);stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.o-time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.o-clock{font-weight:800;font-size:46px;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1}
+.o-clock.over{color:var(--red)}
+.small-clock{font-size:34px;margin:14px 0}
+.o-audio{width:100%;margin:12px 0 4px}
+.jury-q{font-size:21px;line-height:1.35}
+.chipb{padding:6px 12px;border-radius:999px;border:2px solid var(--rule);background:var(--card);font-size:14px;font-weight:600;color:var(--txt)}
+.btn .ic{vertical-align:-4px}
+@media (prefers-reduced-motion:reduce){.o-arc{transition:none}}

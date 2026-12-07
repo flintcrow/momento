@@ -55,6 +55,8 @@ const IC = {
   gear: svg('<circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
   info: svg('<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.4" fill="currentColor"/>'),
   ice: svg('<path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'),
+  mic: svg('<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'),
+  stop: svg('<rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/>'),
   camera: svg('<path d="M4 8.5A2 2 0 0 1 6 6.5h2.2l1.4-2h4.8l1.4 2H18a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" stroke="currentColor" stroke-width="2" fill="none"/>'),
   clock: svg('<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'),
 };
@@ -297,7 +299,7 @@ function render() {
   document.title = S.examMode ? "BQ:LOCK" : "Momento";
   if (S.examMode && route !== "examen") return swap("examen");
   if (!S.toured && route !== "tour") return swap("tour");
-  if (window.EXTRA_ROUTES && EXTRA_ROUTES[route]) return EXTRA_ROUTES[route](a, b);
+  if (window.EXTRA_ROUTES && EXTRA_ROUTES[route]) return EXTRA_ROUTES[route](...(location.hash.slice(1).split("/").slice(1)));
   if (route !== "lesson" && L && !L.finished) L = null;
   if (route !== "exam" && E && !E.finished) { clearInterval(E.timer); E = null; }
   switch (route) {
@@ -461,7 +463,7 @@ function revisionHTML(cid, u) {
   }).slice(0, 8);
   const forms = f.filter(l => l.startsWith("= ")).map(l => l.slice(2));
   const exs = []; f.forEach(l => { const m = strip(l).match(/\b[Ee]x(?:\.|emple)\s?:\s?(.*?)(?=\)|$)/); if (m && m[1].trim()) exs.push(m[1].trim().replace(/\.$/, "")); });
-  const ans = q => q[0] === "m" || q[0] === "t" ? q[2][q[3]] : q[0] === "v" ? (q[2] ? "Vrai" : "Faux") : q[2].map(p => p[0] + " → " + p[1]).join(" ; ");
+  const ans = q => q[0] === "m" || q[0] === "t" ? q[2][q[3]] : q[0] === "v" ? (q[2] ? "Vrai" : "Faux") : q[0] === "n" ? MathAns.pretty(MathAns.answer(q)) + (q[4] && q[4].u ? " " + q[4].u : "") : q[2].map(p => p[0] + " → " + p[1]).join(" ; ");
   const cards = unit.q.slice(0, 8).map(q => `<button class="flash"><div class="fq">${fmt(q[1].replace("___", "…"))}</div><div class="fa">${fmt(ans(q))}</div><div class="hint">Touche pour voir la réponse</div></button>`).join("");
   return `<div class="rev">
     ${keys.length ? `<h3>L'essentiel</h3>${keys.map(k => `<div class="key">${fmtF(k)}</div>`).join("")}` : ""}
@@ -495,6 +497,7 @@ function renderFiche(cid, u) {
     ${videoCard(cid, u)}
     ${body}
     <div class="evalbox">${best == null ? "" : redGrade(String(best).replace(".", ","), best >= 10)}<div class="grow"><b>Évaluation notée</b><span class="small mut">${Math.min(10, unit.q.length)} questions sans aide, note sur 20.${best == null ? "" : " Ta meilleure note est affichée."}</span></div></div>
+    ${(unit.x || []).map((x, k) => `<button class="card tap row exo-card" data-exo="${k}"><span class="sq blue">${IC.pen}</span><div class="grow"><b>Exercice corrigé pas à pas</b><div class="small mut">${esc(x.t)} · ${x.s.length} étapes${(S.exos || {})[cid + ":" + u + ":" + k] != null ? " · fait : " + S.exos[cid + ":" + u + ":" + k] + "/" + x.s.length : ""}</div></div>${IC.right}</button>`).join("")}
     <button class="btn" id="evalU">Passer l'évaluation</button>
     ${unitOpen(cid, u) ? `<button class="btn ghost" id="go">S'entraîner sur cette unité</button>` : ""}
     <div class="row" style="margin-top:12px">${u > 0 ? `<button class="btn ghost" id="prev">Unité ${u}</button>` : ""}${u < c.units.length - 1 ? `<button class="btn ghost" id="next" style="margin-top:0">Unité ${u + 2}</button>` : ""}</div>
@@ -504,6 +507,7 @@ function renderFiche(cid, u) {
   $$("[data-ft]").forEach(b => b.onclick = () => { FT = b.dataset.ft; const sc = $(".lbody").scrollTop; renderFiche(cid, u); $(".lbody").scrollTop = Math.min(sc, 200); });
   $$(".flash").forEach(b => b.onclick = () => b.classList.toggle("open"));
   $("#evalU").onclick = () => startExam(cid, u);
+  $$("[data-exo]").forEach(b => b.onclick = () => go(`exo/${cid}/${u}/${b.dataset.exo}`));
   const g = $("#go"); if (g) g.onclick = () => { S.current = cid; startLesson(cid, u, Math.min(2, lvl(cid, u)), true); };
   const p = $("#prev"); if (p) p.onclick = () => swap(`fiche/${cid}/${u - 1}`);
   const n = $("#next"); if (n) n.onclick = () => swap(`fiche/${cid}/${u + 1}`);
@@ -553,7 +557,9 @@ function noHearts() {
   });
 }
 
-const TYPE_LABEL = { m: "Choisis la bonne réponse", v: "Vrai ou faux ?", t: "Complète la phrase", p: "Associe les paires" };
+const TYPE_LABEL = { m: "Choisis la bonne réponse", v: "Vrai ou faux ?", t: "Complète la phrase", p: "Associe les paires", n: "Calcule et écris ta réponse" };
+const qExpl = q => q[0] === "m" || q[0] === "t" ? q[4] : q[3];
+const MATH_KEYS = [["x", "x"], ["²", "^2"], ["^", "^"], ["√", "√("], ["π", "π"], ["(", "("], [")", ")"], ["/", "/"], ["−", "-"], [";", ";"], ["e", "e^("], ["ln", "ln("]];
 function renderLesson() {
   if (!L.queue.length) return finishLesson();
   const item = L.queue[0];
@@ -608,6 +614,26 @@ function mountQuestion(item, body, setReady) {
     w.check = () => { w.locked = true; const bl = $("#blank", body); bl.classList.add(sel === q[3] ? "good" : "bad"); return sel === q[3]; };
     w.answer = () => q[2][q[3]];
     w.given = () => sel == null ? "—" : q[2][sel];
+  } else if (type === "n") {
+    const o = q[4] || {};
+    const keys = MATH_KEYS.filter(([l]) => o.kb === "num" ? ["−", "/", "^", "(", ")", "√", "π"].includes(l) : true);
+    body.innerHTML = head + `<div class="prompt">${fmt(q[1])}</div>
+      <div class="nin"><input class="field" id="nAns" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${/\{/.test(MathAns.answer(q)) ? "ex. 2 ; -3" : "Ta réponse"}" aria-label="Ta réponse">${o.u ? `<span class="unit">${esc(o.u)}</span>` : ""}</div>
+      <div class="mkeys">${keys.map(([l, v]) => `<button class="mk" data-v="${esc(v)}" aria-label="Insérer ${esc(l)}">${esc(l)}</button>`).join("")}</div>
+      <div class="small mut nhint">Virgule ou point, fractions (7/2), puissances (x^2). Plusieurs solutions : sépare-les par « ; ».</div>`;
+    const inp = $("#nAns", body);
+    const upd = () => setReady(!!inp.value.trim());
+    inp.oninput = upd;
+    inp.onkeydown = e => { if (e.key === "Enter" && inp.value.trim() && !w.locked) { e.preventDefault(); const b = $("#check"); if (b && !b.disabled) b.click(); } };
+    $$(".mk", body).forEach(b => b.onclick = () => {
+      if (w.locked) return;
+      const v = b.dataset.v, a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a;
+      inp.value = inp.value.slice(0, a) + v + inp.value.slice(z); inp.focus(); inp.setSelectionRange(a + v.length, a + v.length); upd();
+    });
+    setTimeout(() => inp.focus(), 60);
+    w.check = () => { w.locked = true; inp.readOnly = true; const ok = MathAns.check(inp.value, q); inp.classList.add(ok ? "good" : "bad"); return ok; };
+    w.answer = () => MathAns.pretty(MathAns.answer(q)) + (o.u ? " " + o.u : "");
+    w.given = () => inp.value.trim() || "—";
   } else if (type === "p") {
     const pairs = q[2];
     const L1 = shuffle(pairs.map((_, i) => i)), R1 = shuffle(pairs.map((_, i) => i));
@@ -648,7 +674,7 @@ function answerFeedback(item, correct, w) {
   }
   save();
   const q = item.q;
-  const expl = q[0] === "m" ? q[4] : q[0] === "t" ? q[4] : q[3];
+  const expl = qExpl(q);
   const sh = $("#sheet");
   sh.className = "sheet show " + (correct ? "ok" : "bad");
   sh.innerHTML = `<h3><span class="mark">${correct ? IC.check : IC.close}</span>${correct ? pick(PRAISE) : "Pas tout à fait"}</h3>
@@ -804,7 +830,7 @@ function renderExamEnd() {
     <p class="mut small">${ok} bonnes réponses sur ${E.res.length}, ${Math.max(1, Math.round(E.time / 60))} min, +${E.xp} XP</p>
     <p class="appr">${E.note >= 14 ? "Très bien. Tu tiens la mention." : E.note >= 10 ? "La moyenne est là. Consolide les points faibles ci-dessous." : "Pas encore la moyenne. Relis les fiches des questions ratées, puis retente."}</p></div>
     <h3 class="sect">Correction</h3>
-    ${E.res.map((r, k) => { const it = getQ(r.id); const q = it.q; const expl = q[0] === "m" || q[0] === "t" ? q[4] : q[3];
+    ${E.res.map((r, k) => { const it = getQ(r.id); const q = it.q; const expl = qExpl(q);
     return `<div class="corr ${r.ok ? "ok" : "ko"}"><span class="cm">${r.ok ? IC.check : IC.close}</span><div><b>${k + 1}. ${fmt(q[1].replace("___", "…"))}</b>
       ${r.ok ? "" : `<div class="given">${fmt(r.given)}</div>`}<div class="right">${fmt(r.answer)}</div>
       ${expl ? `<div class="mut">${fmt(expl)}</div>` : ""}<button class="link small" data-f="${it.c}/${it.u}">${IC.book} ${esc(C[it.c].units[it.u].t)}</button></div></div>`; }).join("")}

@@ -20,7 +20,10 @@ Pour les candidats libres, sans prof et sans CNED.</p>
 - **Leçons courtes façon Duolingo** : QCM, vrai/faux, textes à trous, paires à relier. Cœurs, XP, série de jours, quêtes et badges.
 - **Cours et fiches de révision** pour chaque unité, avec un code couleur : notions importantes en rouge, exemples en vert, à retenir surligné. Une vidéo YouTube choisie pour chaque cours.
 - **Évaluations notées** sur 20 par unité, et bacs blancs express en QCM.
-- **Bacs blancs officiels** : vrais sujets du bac (philosophie 2025 et 2026, maths 2026) et sujets d'entraînement au format de l'épreuve.
+- **Calculs à écrire soi-même** : en maths et en physique-chimie, des questions où l'on tape le résultat (nombre, fraction, expression, solutions d'une équation), avec un clavier de symboles. Les réponses équivalentes sont acceptées (2x+3 = 3+2x).
+- **Exercices corrigés pas à pas** : des problèmes type bac découpés en étapes, avec indice et correction détaillée de chaque calcul.
+- **Entraînement à l'oral** : grand oral et langues, avec chrono, enregistrement au micro, réécoute, questions du jury et grille d'évaluation officielle. Avec une clé NVIDIA, l'IA commente le contenu de l'exposé.
+- **Bacs blancs officiels** : les sujets 2026 de métropole de chaque spécialité (PDF du ministère), la philosophie 2025 et 2026, des liens vers des corrigés et des sujets d'entraînement au format de l'épreuve.
 - **Mode examen** : écran noir, chrono dans un anneau bleu qui se vide au fil de l'épreuve, app épinglée sur l'écran. Impossible de quitter avant 1 h 30.
 - **Présentation au premier démarrage** : 8 écrans à faire défiler qui montrent chaque partie de l'app (à revoir depuis les Réglages).
 - **Correction de copie en photo** : photographie ta copie, une IA de vision (NVIDIA, gratuite) te donne une note, tes points forts et quoi améliorer. Sans clé, une grille d'auto-correction guidée.

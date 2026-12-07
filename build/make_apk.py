@@ -10,11 +10,11 @@ import app_dex
 
 PKG = "com.bacquest.app"
 APP_LABEL = "Momento"
-VERSION_CODE = int(os.environ.get("VERSION_CODE", 7))
-VERSION_NAME = os.environ.get("VERSION_NAME", "1.6")
+VERSION_CODE = int(os.environ.get("VERSION_CODE", 8))
+VERSION_NAME = os.environ.get("VERSION_NAME", "1.7")
 CONTENT_VERSION = int(os.environ.get("CONTENT_VERSION", VERSION_CODE))
 SITE_URL = os.environ.get("SITE_URL", "https://flintcrow.github.io/momento/")
-CONTENT_API = 1  # à augmenter si le format des cours change (les anciennes apps ignorent alors les cours distants)
+CONTENT_API = 2  # à augmenter si le format des cours change (les anciennes apps ignorent alors les cours distants)
 MIN_SDK, TARGET_SDK = 26, 34
 
 
@@ -272,6 +272,8 @@ def build_axml():
         ("uses-permission", [(True, "name", T_STR, "android.permission.INTERNET")], []),
         ("uses-permission", [(True, "name", T_STR, "android.permission.CAMERA")], []),
         ("uses-permission", [(True, "name", T_STR, "android.permission.POST_NOTIFICATIONS")], []),
+        ("uses-permission", [(True, "name", T_STR, "android.permission.RECORD_AUDIO")], []),
+        ("uses-permission", [(True, "name", T_STR, "android.permission.MODIFY_AUDIO_SETTINGS")], []),
         ("application", [(True, "label", T_STR, APP_LABEL), (True, "icon", T_REF, 0x7F010000),
                          (True, "theme", T_REF, 0x01030006), (True, "allowBackup", T_BOOL, True),
                          (True, "hardwareAccelerated", T_BOOL, True)], [

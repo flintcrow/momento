@@ -17,6 +17,15 @@ Règles importantes :
 - Indique tes sources (programme officiel, manuel, cours d'un professeur) dans la description de ta pull request.
 - Vérifie que la page `web/index.html` s'ouvre sans erreur dans un navigateur.
 
+## Questions de calcul et exercices pas à pas
+
+Dans `web/content/calcul.js` :
+
+- Question à réponse tapée : `["n", "énoncé", "réponse", "explication", { u: "unité", tol: 0.01, rel: 0.01, kb: "num" }]`. La réponse peut être un nombre (`"7/2"`, `"-1.5"`), une expression (`"3x^2+2"`, `"2exp(2x)"`) ou un ensemble de solutions (`"{2;3}"`). Les réponses équivalentes sont acceptées.
+- Exercice : `{ t: "titre", e: "énoncé", s: [ { q: "question", a: "réponse", h: "indice", c: "correction" } ] }`.
+- Évite le caractère `_` dans les textes (il passe en italique) : utilise les indices Unicode (u₀, uₙ).
+- Vérifie chaque valeur numérique deux fois : une réponse fausse est pire qu'une question absente.
+
 ## Ajouter un sujet de bac blanc
 
 Ajoute une entrée dans `web/content/annales.js`, avec le lien vers le PDF officiel du ministère quand il existe.
