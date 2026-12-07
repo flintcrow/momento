@@ -234,6 +234,7 @@ function saveCopy(cid, sujet, aid, note, mode) {
   if (S.copies.length > 50) S.copies.shift();
   S.exams.push({ c: cid, note, date: today() });
   addXP(15); checkBadges(); save(); sound("win");
+  if (window.MI) MI.endSession("copy", cid);
 }
 /* auto-correction guidée, hors ligne */
 function gradeGrid(cid, sujet, aid) {

@@ -16,6 +16,14 @@ Pour les candidats libres, sans prof et sans CNED.</p>
 
 ## Ce que fait l'app
 
+- **Momento Intelligence, un coach qui s'adapte à l'élève** :
+  - **Diagnostic de départ** : chaque matière est évaluée, chapitre par chapitre, et l'app en tire un bilan de niveau.
+  - **Maîtrise sur 100 % pour chaque chapitre** : elle va de « Non maîtrisé » à « Très bien maîtrisé ». Seules les réponses la font monter, pas la lecture ni les vidéos. Elle baisse quand un chapitre n'est plus révisé, et il faut réussir une révision un autre jour pour atteindre « Maîtrisé ».
+  - **Détection des lacunes** : chapitres faibles, erreurs répétitives, notions qui s'oublient, matières qui coûtent des points.
+  - **Programme du jour** : l'élève choisit son temps (15 min à 2 h). Momento choisit les cours, vidéos, exercices, révisions et erreurs à retravailler, puis recalcule le programme après chaque séance.
+  - **Révisions espacées par chapitre** : plus un chapitre est solide, plus la révision suivante est espacée.
+  - **Tableau de bord « Mon objectif bac »** : moyenne estimée en fourchette avec son évolution, objectif, progression par matière, chapitres maîtrisés et à revoir, historique des bacs blancs, prochaines révisions. L'estimation reste indicative, jamais une garantie.
+
 - **Tout le programme de terminale** : philosophie, histoire-géographie, enseignement scientifique, anglais, EMC, grand oral, les 12 spécialités et les options (maths expertes, maths complémentaires, espagnol). 126 unités et plus de 800 questions.
 - **Leçons courtes façon Duolingo** : QCM, vrai/faux, textes à trous, paires à relier. Cœurs, XP, série de jours, quêtes et badges.
 - **Cours et fiches de révision** pour chaque unité, avec un code couleur : notions importantes en rouge, exemples en vert, à retenir surligné. Une vidéo YouTube choisie pour chaque cours.

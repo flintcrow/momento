@@ -167,6 +167,7 @@ EXTRA_ROUTES["oral-s"] = () => {
       S.orals = S.orals || []; S.orals.push({ k: OR.k, sujet: OR.sujet.slice(0, 100), note, ia: OR.ia && OR.ia.note != null ? OR.ia.note : null, date: today() });
       if (S.orals.length > 40) S.orals.shift();
       addXP(15); save(); sound("win");
+      if (window.MI) MI.endSession("oral", OR.k);
       const weak = K.grid.filter((_, i) => val[i] <= 2).map(([t]) => t);
       $("#gRes").innerHTML = `<div class="card copyres">${redGrade(note + "/20", note >= 10, true)}<p class="appr">${note >= 14 ? "Très bon oral. Garde ce niveau en t'entraînant chaque semaine." : note >= 10 ? "Oral solide. Travaille maintenant tes points faibles." : "Pas encore la moyenne : refais l'exercice demain, sur le même sujet."}</p></div>
         ${weak.length ? `<div class="card"><b class="koc">À travailler en priorité</b><ul class="pts">${weak.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}`;

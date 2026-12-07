@@ -148,6 +148,7 @@ function claimQuests() {
 /* statistiques par matière */
 function recordAnswer(c, id, correct) {
   quests();
+  if (window.MI) MI.onAnswer(c, id, correct);
   const st = S.stats[c] || (S.stats[c] = { ok: 0, total: 0 });
   st.total++; if (correct) st.ok++;
   S.seen[id] = (S.seen[id] || 0) + 1;
@@ -166,6 +167,7 @@ const dueMistakes = () => Object.keys(S.mistakes).filter(id => S.mistakes[id].du
 
 /* note estimée */
 function estimate(c) {
+  if (window.MI) { const e = MI.estimate(c); return e ? e.mid : null; }
   const course = C[c]; if (!course) return null;
   const st = S.stats[c] || { ok: 0, total: 0 };
   const ex = S.exams.filter(e => e.c === c).slice(-3);
@@ -185,6 +187,7 @@ function estimate(c) {
   return note == null ? null : Math.round(note * 10) / 10;
 }
 function globalEstimate() {
+  if (window.MI) { const g = MI.glob(); return g ? g.mid : null; }
   let s = 0, w = 0;
   userCourses().forEach(c => { const n = estimate(c); if (n != null) { s += n * COEF[c]; w += COEF[c]; } });
   return w ? Math.round(s / w * 10) / 10 : null;
@@ -292,6 +295,7 @@ window.addEventListener("hashchange", render);
 
 function render() {
   applyTheme();
+  if (window.MI) MI.invalidate();
   tickHearts(); checkStreak(); save();
   if (!S.onboarded) return renderOnboarding();
   const [route, a, b] = (location.hash.slice(1) || "home").split("/");
@@ -375,13 +379,14 @@ function renderHome(main) {
     <div class="row"><b class="grow">Objectif du jour</b><span class="mut small strong">${Math.min(xpT, 9999)} / ${S.goal} XP</span></div>
     <div class="hl-track"><i style="width:${Math.min(100, 100 * xpT / S.goal)}%"></i></div>
     <div class="small mut">${xpT >= S.goal ? "Objectif atteint" : `Encore ${Math.max(0, S.goal - xpT)} XP`}, ${qs.filter(q => S.quests.done[q.id]).length} quête${qs.filter(q => S.quests.done[q.id]).length > 1 ? "s" : ""} sur 3 accomplie${qs.filter(q => S.quests.done[q.id]).length > 1 ? "s" : ""}</div></button>`;
+  if (window.MI) html = MI.homeCard() + html;
   const due = dueMistakes().length;
-  if (due) html += `<button class="card tap row due" id="dueCard"><span class="sq red">${IC.repeat}</span><div class="grow"><b>${due} erreur${due > 1 ? "s" : ""} à revoir</b><div class="small mut">Les revoir au bon moment les fixe en mémoire.</div></div>${IC.right}</button>`;
+  if (due && !window.MI) html += `<button class="card tap row due" id="dueCard"><span class="sq red">${IC.repeat}</span><div class="grow"><b>${due} erreur${due > 1 ? "s" : ""} à revoir</b><div class="small mut">Les revoir au bon moment les fixe en mémoire.</div></div>${IC.right}</button>`;
   c.units.forEach((unit, u) => {
     const open = unitOpen(S.current, u);
     html += `<div class="unit-banner ${open ? "" : "locked"}" style="${tints(c.color)}">
       <div class="tab">${u + 1}</div>
-      <div class="grow"><div class="t">${esc(unit.d || "Unité " + (u + 1))}</div><div class="h">${esc(unit.t)}</div>${open ? "" : `<div class="t lockmsg">Termine l'unité ${u} pour l'ouvrir</div>`}</div>
+      <div class="grow"><div class="t">${esc(unit.d || "Unité " + (u + 1))}</div><div class="h">${esc(unit.t)}</div>${window.MI ? MI.pill(S.current, u) : ""}${open ? "" : `<div class="t lockmsg">Termine l'unité ${u} pour l'ouvrir</div>`}</div>
       <button class="fiche" data-fiche="${u}" aria-label="Fiche de cours">${IC.book}</button></div><div class="path">`;
     for (let l = 0; l < 3; l++) {
       const done = lvl(S.current, u) > l;
@@ -396,11 +401,13 @@ function renderHome(main) {
   html += `<div class="center endpath">${mascot(nx ? "happy" : "cheer", 84)}<p class="mut small">${nx ? "Encore " + (c.units.length * 3 - c.units.reduce((a, _, u) => a + lvl(S.current, u), 0)) + " leçons dans cette matière." : "Matière terminée ! Passe en mode bac blanc pour t'évaluer."}</p></div>`;
   main.innerHTML = html;
   $("#dailyCard").onclick = questsModal;
+  if (window.MI) MI.bindHome(main);
   const dc = $("#dueCard"); if (dc) dc.onclick = () => startPractice("mistakes");
   $$("[data-fiche]", main).forEach(b => b.onclick = () => go(`fiche/${S.current}/${b.dataset.fiche}`));
   $$(".node", main).forEach(b => b.onclick = () => nodePopup(+b.dataset.u, +b.dataset.l));
   const cur = $(".node.cur", main);
-  if (cur) setTimeout(() => cur.scrollIntoView({ block: "center" }), 30);
+  const progTodo = window.MI && $(".card.prog", main) && $(".pg-item:not(.done)", main);
+  if (cur && !progTodo && !$("#tcHome", main)) setTimeout(() => cur.scrollIntoView({ block: "center" }), 30);
   if (pendingNoHearts) { pendingNoHearts = false; noHearts(); }
 }
 function nodePopup(u, l) {
@@ -492,7 +499,7 @@ function renderFiche(cid, u) {
   const key = cid + ":" + u, best = (S.evals || {})[key];
   const body = FT === "rev" ? revisionHTML(cid, u) : LEGEND + ficheHTML(unit.f);
   app.innerHTML = `<div class="fiche-wrap"><div class="lhead"><button class="x" id="bk" aria-label="Retour">${IC.back}</button>${mono(cid, 30)}<b class="grow">${esc(c.name)}, unité ${u + 1}</b></div>
-    <div class="lbody fiche paper"><h1 class="ftitle">${esc(unit.t)}</h1>${unit.d ? `<div class="fsub">${esc(unit.d)}</div>` : ""}
+    <div class="lbody fiche paper"><h1 class="ftitle">${esc(unit.t)}</h1>${unit.d ? `<div class="fsub">${esc(unit.d)}</div>` : ""}${window.MI ? `<div class="fmast">${MI.pill(cid, u)}<span class="small mut">La maîtrise monte avec tes réponses, pas avec la lecture.</span></div>` : ""}
     <div class="ftabs"><button data-ft="cours" class="${FT === "cours" ? "on" : ""}">Cours complet</button><button data-ft="rev" class="${FT === "rev" ? "on" : ""}">Fiche de révision</button></div>
     ${videoCard(cid, u)}
     ${body}
@@ -545,7 +552,7 @@ function startPractice(kind) {
     ids = choose(all, 10);
     if (kind === "mistakes") toast("Aucune erreur à revoir : entraînement express !");
   }
-  L = { mode: "practice", queue: buildItems(shuffle(ids)), total: ids.length, okFirst: 0, answered: 0, combo: 0, t0: Date.now(), wrongIds: new Set() };
+  L = { mode: "practice", kind, queue: buildItems(shuffle(ids)), total: ids.length, okFirst: 0, answered: 0, combo: 0, t0: Date.now(), wrongIds: new Set() };
   go("lesson");
 }
 function noHearts() {
@@ -715,6 +722,7 @@ function finishLesson() {
   S.gems += gems;
   L.res = { xp, gems, acc, perfect, time: Math.round((Date.now() - L.t0) / 1000) };
   claimQuests(); checkBadges(); save();
+  if (window.MI) MI.endSession(L.mode === "lesson" ? "lesson" : (L.kind || "practice"), L.c, L.u);
   sound("win");
   renderEnd();
 }
@@ -791,13 +799,13 @@ function renderExam() {
   const item = E.items[E.i];
   app.innerHTML = `<div class="lesson">
     <div class="lhead"><button class="x" id="quit" aria-label="Abandonner">${IC.close}</button><div class="pbar pri"><i style="width:${100 * E.i / E.items.length}%"></i></div><span class="timer">${IC.clock}<span id="tm">0:00</span></span></div>
-    <div class="exam-meta">${E.u != null ? `Évaluation : ${esc(C[E.c].units[E.u].t)}` : `Bac blanc de ${esc(C[E.c].name.toLowerCase())}`}, question ${E.i + 1} sur ${E.items.length}</div>
+    <div class="exam-meta">${E.diag ? `Diagnostic : ${esc(C[E.c].name.toLowerCase())}` : E.u != null ? `Évaluation : ${esc(C[E.c].units[E.u].t)}` : `Bac blanc de ${esc(C[E.c].name.toLowerCase())}`}, question ${E.i + 1} sur ${E.items.length}</div>
     <div class="lbody paper" id="qbody"></div>
     <div class="lfoot"><button class="btn" id="check" disabled>Valider</button></div></div>`;
   clearInterval(E.timer);
   const tick = () => { const s = Math.round((Date.now() - E.t0) / 1000); const t = $("#tm"); if (t) t.textContent = Math.floor(s / 60) + ":" + pad(s % 60); };
   tick(); E.timer = setInterval(tick, 1000);
-  $("#quit").onclick = () => modal(`<h2>Abandonner le bac blanc ?</h2><p class="mut">Aucune note ne sera enregistrée.</p><button class="btn" id="stay">Continuer</button><button class="btn ghost danger" id="leave">Abandonner</button>`, box => {
+  $("#quit").onclick = () => modal(`<h2>${E.diag ? "Arrêter le diagnostic ?" : "Abandonner le bac blanc ?"}</h2><p class="mut">${E.diag ? "Tes réponses déjà données comptent, mais le bilan ne sera pas établi." : "Aucune note ne sera enregistrée."}</p><button class="btn" id="stay">Continuer</button><button class="btn ghost danger" id="leave">Abandonner</button>`, box => {
     $("#stay", box).onclick = closeModal; $("#leave", box).onclick = () => { closeModal(); clearInterval(E.timer); E = null; back(); };
   });
   const w = mountQuestion(item, $("#qbody"), r => $("#check").disabled = !r);
@@ -811,6 +819,7 @@ function renderExam() {
 }
 function finishExam() {
   clearInterval(E.timer);
+  if (E.diag && window.MI) return MI.finishDiag();
   E.finished = true;
   const ok = E.res.filter(r => r.ok).length;
   const note = Math.round(ok / E.res.length * 200) / 10;
@@ -820,6 +829,7 @@ function finishExam() {
   const xp = 10 + ok;
   E.streakUp = addXP(xp); S.gems += 10; E.xp = xp;
   checkBadges(); save(); sound("win");
+  if (window.MI) MI.endSession(E.u != null ? "eval" : "exam", E.c, E.u, note);
   renderExamEnd();
 }
 function renderExamEnd() {
@@ -856,7 +866,7 @@ function renderPlan(main) {
   const late = [];
   weeks.forEach(w => w.items.forEach(it => { if (w.from + 7 <= t && lvl(it.c, it.u) < 3) late.push(it); }));
   const rate = Math.max(1, Math.ceil(lessonsLeft / daysWork));
-  let html = `<h1 class="ptitle">Planning</h1><div class="countdown">
+  let html = (window.MI ? MI.planSection() : `<h1 class="ptitle">Planning</h1>`) + `<div class="countdown">
     <div class="cd-n">${left > 0 ? "J−" + left : left === 0 ? "Jour J" : "Terminé"}</div>
     <div class="cd-t">avant l'épreuve de philosophie, le ${frDate(S.bacDate)}</div>
     <div class="cd-r"><span><b>${lessonsLeft}</b> leçons restantes</span><span><b>${rate}</b> leçon${rate > 1 ? "s" : ""} par jour conseillée${rate > 1 ? "s" : ""}</span></div></div>`;
@@ -873,7 +883,8 @@ function renderPlan(main) {
   html += `<div class="week"><div class="wt">Du ${frDate(numDay(end))} au bac</div><div class="small">Bacs blancs dans chaque matière, révision de tes erreurs, relecture des fiches.</div></div>`;
   main.innerHTML = html;
   $$("[data-f]", main).forEach(b => b.onclick = () => go("fiche/" + b.dataset.f));
-  const now = $(".week.now", main); if (now) setTimeout(() => now.scrollIntoView({ block: "start" }), 30);
+  if (window.MI) MI.bindPlan(main);
+  const now = $(".week.now", main); if (now && !window.MI) setTimeout(() => now.scrollIntoView({ block: "start" }), 30);
 }
 
 /* ------------------------------------------------------------------ Profil */
@@ -892,16 +903,17 @@ function renderProfile(main) {
     <div class="mini"><span class="sq blue">${IC.book}</span><div><div class="v">${S.lessons}</div><div class="l">leçons terminées</div></div></div>
     <div class="mini"><span class="sq green">${IC.check}</span><div><div class="v">${st.total ? Math.round(100 * st.ok / st.total) + " %" : "–"}</div><div class="l">de bonnes réponses</div></div></div>
   </div>
-  <div class="card bulletin"><div class="row"><b class="grow">Moyenne estimée au bac</b>${g == null ? "" : redGrade(String(g).replace(".", ","), g >= 10)}</div>
+  ${window.MI ? MI.profileCard() : `<div class="card bulletin"><div class="row"><b class="grow">Moyenne estimée au bac</b>${g == null ? "" : redGrade(String(g).replace(".", ","), g >= 10)}</div>
     <div class="small mut" style="margin:4px 0 10px">${g == null ? "Réponds à au moins 10 questions dans une matière, ou passe un bac blanc, pour obtenir une estimation." : g >= 10 ? "Au-dessus de 10. Continue comme ça." : "Objectif : 10/20. Mise sur les matières à gros coefficient."}</div>
     ${userCourses().map(c => { const n = estimate(c); return `<div class="pl">${mono(c, 24)}<span class="plt">${esc(C[c].short || C[c].name)} <span class="mut small">coef. ${COEF[c]}</span></span><span class="st note ${n == null ? "" : n >= 10 ? "done" : "low"}">${n == null ? "–" : String(n).replace(".", ",")}</span></div>`; }).join("")}
-    <div class="small mut" style="margin-top:8px">Estimation indicative, calculée à partir de ta précision, de ta progression et de tes bacs blancs.</div></div>
+    <div class="small mut" style="margin-top:8px">Estimation indicative, calculée à partir de ta précision, de ta progression et de tes bacs blancs.</div></div>`}
   <div class="card"><b>XP des 7 derniers jours</b><div class="bars">${days.map((x, i) => `<div class="${i === 6 ? "today" : ""}"><span>${x.x || ""}</span><b style="height:${Math.round(80 * x.x / mx)}%"></b>${x.l}</div>`).join("")}</div></div>
   <div class="card"><b>Badges (${S.badges.length}/${BADGES.length})</b><div style="margin-top:8px">${BADGES.map(b => `<div class="badge ${S.badges.includes(b.id) ? "" : "off"}"><span class="e">${b.e}</span>${b.t}</div>`).join("")}</div></div>
   <button class="card tap row" id="shop"><span class="sq blue">${IC.ice}</span><div class="grow"><b>Acheter un gel de série</b><div class="small mut">200 gemmes. Protège ta série si tu rates un jour. Tu en as ${S.freezes}.</div></div></button>
   <button class="card tap row" id="info"><span class="sq gray">${IC.info}</span><div class="grow"><b>Le bac en candidat libre</b><div class="small mut">Épreuves, coefficients, inscription, conseils</div></div>${IC.right}</button>
   <button class="card tap row" id="set2"><span class="sq gray">${IC.gear}</span><div class="grow"><b>Réglages</b><div class="small mut">Spécialités, objectif, date du bac, sauvegarde</div></div>${IC.right}</button>`;
   $("#set").onclick = $("#set2").onclick = () => go("settings");
+  const oc = $("#objCard"); if (oc) oc.onclick = () => go("objectif");
   $("#info").onclick = () => go("info");
   $("#shop").onclick = () => { if (S.freezes >= 2) return toast("Tu as déjà 2 gels (maximum)"); if (S.gems < 200) return toast("Il te faut 200 gemmes"); S.gems -= 200; S.freezes++; save(); toast("Gel de série acheté"); swap("profile"); };
 }

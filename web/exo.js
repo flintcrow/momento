@@ -24,7 +24,7 @@ EXTRA_ROUTES.exo = (cid, u, k) => {
   const body = $("#xbody");
   setTimeout(() => { body.scrollTop = body.scrollHeight; }, 30);
   if (finished) {
-    if (!XO.saved) { XO.saved = true; S.exos = S.exos || {}; S.exos[XO.key] = Math.max(S.exos[XO.key] || 0, XO.ok); addXP(5 + 2 * XO.ok); save(); sound("win"); }
+    if (!XO.saved) { XO.saved = true; S.exos = S.exos || {}; S.exos[XO.key] = Math.max(S.exos[XO.key] || 0, XO.ok); addXP(5 + 2 * XO.ok); save(); sound("win"); if (window.MI) MI.endSession("exercise", cid, u); }
     $("#xfin").onclick = () => { XO = null; back(); };
     return;
   }
@@ -38,6 +38,7 @@ EXTRA_ROUTES.exo = (cid, u, k) => {
   if (XO.hint) $("#xhint").disabled = true;
   $("#check").onclick = () => {
     const ok = w.check();
+    if (window.MI) MI.onAnswer(cid, `${cid}:${u}:x${k}:${XO.i}`, ok);
     sound(ok ? "ok" : "bad");
     const sh = $("#sheet");
     sh.className = "sheet show " + (ok ? "ok" : "bad");
